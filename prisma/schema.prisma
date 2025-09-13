@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+  LATE
+}
+
+model User {
+  id         String    @id @default(uuid())
+  email      String    @unique
+  name       String?
+  password   String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  bills      Bill[]
+  rewards    Reward[]
+}
+
+
+model Bill {
+  id         String    @id @default(uuid())
+  user       User      @relation(fields: [userId], references: [id])
+  userId     String    
+  amount     Float
+  dueDate    DateTime
+  paidAt     DateTime?
+  amountPaid Float?    // what user paid
+  status     BillStatus     @default(PENDING)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+model Reward {
+  id          String   @id @default(uuid())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String   
+  title       String
+  description String?
+  amountCents Int
+  code        String
+  generatedAt DateTime @default(now())
+  reason      String?
+}
